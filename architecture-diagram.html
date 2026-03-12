@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>LLM Speech Architecture Diagram</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f5f5f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  .toolbar {
+    margin-bottom: 16px;
+    display: flex;
+    gap: 12px;
+  }
+  .toolbar button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    background: #4a6cf7;
+    color: #fff;
+    transition: background .2s;
+  }
+  .toolbar button:hover { background: #3451c7; }
+  .canvas-wrap {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.08);
+    padding: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button onclick="exportSVG()">导出 SVG</button>
+  <button onclick="exportPNG()">导出 PNG</button>
+</div>
+
+<div class="canvas-wrap">
+<svg id="diagram" xmlns="http://www.w3.org/2000/svg" width="960" height="820" viewBox="0 0 960 820">
+  <defs>
+    <marker id="arrowGray" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#999"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#2eaa6e"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#e04040"/>
+    </marker>
+    <marker id="arrowRedDash" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#e06060"/>
+    </marker>
+    <marker id="arrowBlack" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="820" fill="#fff" rx="8"/>
+
+  <!-- ============ "Autoregressive" label ============ -->
+  <text x="480" y="38" text-anchor="middle" font-size="17" font-style="italic" fill="#e04040" font-weight="600">Autoregressive</text>
+
+  <!-- Red dashed autoregressive line across top -->
+  <line x1="80" y1="55" x2="880" y2="55" stroke="#e8a0a0" stroke-width="1.5" stroke-dasharray="8,5"/>
+
+  <!-- ============ x nodes row (y center ~95) ============ -->
+  <!-- x1 -->
+  <rect x="95" y="75" width="55" height="38" rx="5" fill="#fff" stroke="#ccc" stroke-width="1.5"/>
+  <text x="122" y="100" text-anchor="middle" font-size="15" font-style="italic" fill="#555">x<tspan baseline-shift="sub" font-size="11">1</tspan></text>
+
+  <!-- x2 -->
+  <rect x="275" y="75" width="55" height="38" rx="5" fill="#fff" stroke="#ccc" stroke-width="1.5"/>
+  <text x="302" y="100" text-anchor="middle" font-size="15" font-style="italic" fill="#555">x<tspan baseline-shift="sub" font-size="11">2</tspan></text>
+
+  <!-- x3 -->
+  <rect x="455" y="75" width="55" height="38" rx="5" fill="#fff" stroke="#ccc" stroke-width="1.5"/>
+  <text x="482" y="100" text-anchor="middle" font-size="15" font-style="italic" fill="#555">x<tspan baseline-shift="sub" font-size="11">3</tspan></text>
+
+  <!-- dots -->
+  <text x="620" y="100" text-anchor="middle" font-size="20" fill="#888">. . .</text>
+
+  <!-- xN -->
+  <rect x="745" y="75" width="55" height="38" rx="5" fill="#fff" stroke="#ccc" stroke-width="1.5"/>
+  <text x="772" y="100" text-anchor="middle" font-size="15" font-style="italic" fill="#555">x<tspan baseline-shift="sub" font-size="11">N</tspan></text>
+
+  <!-- Horizontal arrows between x nodes (autoregressive, red dashed) -->
+  <line x1="150" y1="94" x2="273" y2="94" stroke="#e06060" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowRedDash)"/>
+  <line x1="330" y1="94" x2="453" y2="94" stroke="#e06060" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowRedDash)"/>
+  <line x1="510" y1="94" x2="600" y2="94" stroke="#e06060" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowRedDash)"/>
+  <line x1="645" y1="94" x2="743" y2="94" stroke="#e06060" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arrowRedDash)"/>
+
+  <!-- ============ LLM block ============ -->
+  <rect x="70" y="160" width="740" height="100" rx="8" fill="#dde4f8" stroke="#b0bce8" stroke-width="1.5"/>
+  <text x="440" y="218" text-anchor="middle" font-size="22" font-weight="700" fill="#3a3a6a">Language Model (LLM)</text>
+
+  <!-- Gray arrows: x nodes -> LLM -->
+  <line x1="122" y1="113" x2="122" y2="158" stroke="#aaa" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+  <line x1="302" y1="113" x2="302" y2="158" stroke="#aaa" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+  <line x1="482" y1="113" x2="482" y2="158" stroke="#aaa" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+  <line x1="772" y1="113" x2="772" y2="158" stroke="#aaa" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+
+  <!-- ============ h nodes row (y center ~310) ============ -->
+  <!-- h1 -->
+  <rect x="95" y="295" width="55" height="38" rx="5" fill="#eee8f8" stroke="#9b8ec4" stroke-width="1.5"/>
+  <text x="122" y="320" text-anchor="middle" font-size="15" font-style="italic" fill="#5b4a8a">h<tspan baseline-shift="sub" font-size="11">1</tspan></text>
+
+  <!-- h2 -->
+  <rect x="275" y="295" width="55" height="38" rx="5" fill="#eee8f8" stroke="#9b8ec4" stroke-width="1.5"/>
+  <text x="302" y="320" text-anchor="middle" font-size="15" font-style="italic" fill="#5b4a8a">h<tspan baseline-shift="sub" font-size="11">2</tspan></text>
+
+  <!-- h3 -->
+  <rect x="455" y="295" width="55" height="38" rx="5" fill="#eee8f8" stroke="#9b8ec4" stroke-width="1.5"/>
+  <text x="482" y="320" text-anchor="middle" font-size="15" font-style="italic" fill="#5b4a8a">h<tspan baseline-shift="sub" font-size="11">3</tspan></text>
+
+  <!-- dots -->
+  <text x="620" y="320" text-anchor="middle" font-size="20" fill="#888">. . .</text>
+
+  <!-- hN -->
+  <rect x="745" y="295" width="55" height="38" rx="5" fill="#eee8f8" stroke="#9b8ec4" stroke-width="1.5"/>
+  <text x="772" y="320" text-anchor="middle" font-size="15" font-style="italic" fill="#5b4a8a">h<tspan baseline-shift="sub" font-size="11">N</tspan></text>
+
+  <!-- Green arrows: LLM -> h nodes -->
+  <line x1="122" y1="260" x2="122" y2="293" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="302" y1="260" x2="302" y2="293" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="482" y1="260" x2="482" y2="293" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="772" y1="260" x2="772" y2="293" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- ============ Red curved arrows: h -> next x (autoregressive feedback) ============ -->
+  <!-- h1 -> x2: curve left-up-right -->
+  <path d="M 100,295 C 80,220 180,140 275,94" fill="none" stroke="#e04040" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <!-- h2 -> x3 -->
+  <path d="M 280,295 C 260,220 360,140 455,94" fill="none" stroke="#e04040" stroke-width="2" marker-end="url(#arrowRed)"/>
+  <!-- h3 -> ... (curve towards right) -->
+  <path d="M 460,295 C 440,200 560,140 608,100" fill="none" stroke="#e04040" stroke-width="2" stroke-dasharray="8,5"/>
+  <!-- hN -> loops back (dashed, representing continuation) -->
+  <path d="M 800,295 C 850,200 880,120 880,60 C 880,40 860,55 122,55" fill="none" stroke="#e04040" stroke-width="1.8" stroke-dasharray="8,5"/>
+
+  <!-- ============ Green arrows: h nodes -> Fusion ============ -->
+  <line x1="122" y1="333" x2="122" y2="410" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="302" y1="333" x2="302" y2="410" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="482" y1="333" x2="482" y2="410" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="772" y1="333" x2="772" y2="410" stroke="#2eaa6e" stroke-width="2" marker-end="url(#arrowGreen)"/>
+
+  <!-- Dots between h3 and hN arrows -->
+  <text x="620" y="385" text-anchor="middle" font-size="20" fill="#888">. . .</text>
+
+  <!-- ============ Fusion block ============ -->
+  <rect x="70" y="415" width="740" height="75" rx="8" fill="#d4f0e8" stroke="#8acfb4" stroke-width="1.5"/>
+  <text x="440" y="445" text-anchor="middle" font-size="20" font-weight="700" fill="#2a6e55">Fusion</text>
+  <text x="440" y="472" text-anchor="middle" font-size="14" font-style="italic" fill="#4a8a70">(h<tspan baseline-shift="sub" font-size="10">t</tspan> ⊕ x<tspan baseline-shift="sub" font-size="10">t</tspan>) for each step t = 1, 2, ..., N</text>
+
+  <!-- Red curved arrows: x nodes -> Fusion (skip connections) -->
+  <path d="M 148,100 C 200,120 50,350 100,415" fill="none" stroke="#e04040" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <path d="M 328,100 C 380,130 230,350 280,415" fill="none" stroke="#e04040" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <path d="M 508,100 C 560,130 410,350 460,415" fill="none" stroke="#e04040" stroke-width="1.8" marker-end="url(#arrowRed)"/>
+  <path d="M 798,100 C 850,130 700,350 750,415" fill="none" stroke="#e04040" stroke-width="1.8" stroke-dasharray="8,5" marker-end="url(#arrowRed)"/>
+
+  <!-- ============ Arrow: Fusion -> Speech Decoder ============ -->
+  <line x1="440" y1="490" x2="440" y2="545" stroke="#555" stroke-width="2" marker-end="url(#arrowBlack)"/>
+
+  <!-- ============ Speech Decoder block ============ -->
+  <rect x="200" y="550" width="480" height="65" rx="8" fill="#f8d8e8" stroke="#e0a0c0" stroke-width="1.5"/>
+  <text x="440" y="590" text-anchor="middle" font-size="20" font-weight="700" fill="#a04070">Speech Decoder</text>
+
+  <!-- ============ Arrow: Speech Decoder -> Speech Tokens ============ -->
+  <line x1="440" y1="615" x2="440" y2="665" stroke="#555" stroke-width="2" marker-end="url(#arrowBlack)"/>
+
+  <!-- ============ Speech Tokens ============ -->
+  <rect x="250" y="670" width="380" height="65" rx="8" fill="#fff5eb" stroke="#e8c8a0" stroke-width="1.5"/>
+  <text x="440" y="708" text-anchor="middle" font-size="17" font-weight="600" fill="#c06830">Speech Tokens</text>
+
+  <!-- Oval token shapes -->
+  <ellipse cx="290" cy="755" rx="16" ry="12" fill="none" stroke="#e06030" stroke-width="2"/>
+  <ellipse cx="340" cy="755" rx="16" ry="12" fill="#e06030" opacity=".7"/>
+  <ellipse cx="375" cy="755" rx="12" ry="9" fill="#e06030" opacity=".5"/>
+  <ellipse cx="420" cy="755" rx="18" ry="13" fill="none" stroke="#e06030" stroke-width="2"/>
+  <ellipse cx="465" cy="755" rx="14" ry="10" fill="#e06030" opacity=".6"/>
+  <ellipse cx="510" cy="755" rx="16" ry="12" fill="none" stroke="#e06030" stroke-width="2"/>
+  <ellipse cx="555" cy="755" rx="10" ry="8" fill="#e06030" opacity=".4"/>
+  <ellipse cx="590" cy="755" rx="18" ry="13" fill="none" stroke="#e06030" stroke-width="2"/>
+  <ellipse cx="640" cy="755" rx="12" ry="9" fill="#e06030" opacity=".5"/>
+
+</svg>
+</div>
+
+<script>
+function exportSVG() {
+  const svg = document.getElementById('diagram');
+  const serializer = new XMLSerializer();
+  let src = serializer.serializeToString(svg);
+  src = '<?xml version="1.0" encoding="UTF-8"?>\n' + src;
+  const blob = new Blob([src], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'architecture-diagram.svg';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function exportPNG() {
+  const svg = document.getElementById('diagram');
+  const serializer = new XMLSerializer();
+  const src = serializer.serializeToString(svg);
+  const canvas = document.createElement('canvas');
+  const scale = 2;
+  canvas.width = 960 * scale;
+  canvas.height = 820 * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const img = new Image();
+  const blob = new Blob([src], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  img.onload = function() {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 960, 820);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    canvas.toBlob(function(pngBlob) {
+      const pngUrl = URL.createObjectURL(pngBlob);
+      const a = document.createElement('a');
+      a.href = pngUrl;
+      a.download = 'architecture-diagram.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(pngUrl);
+    }, 'image/png');
+  };
+  img.src = url;
+}
+</script>
+
+</body>
+</html>
